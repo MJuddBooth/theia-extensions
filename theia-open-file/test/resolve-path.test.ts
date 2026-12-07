@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'fs';
-import { tmpdir } from 'os';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'fs';
+import { homedir, tmpdir } from 'os';
 import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { resolveFilePath, toRange, WorkspaceRoot } from '../src/resolve-path';
@@ -44,19 +44,44 @@ test('rejects a directory', () => {
     assert.throws(() => resolveFilePath('proj/src', roots), /directory/);
 });
 
-test('rejects parent-relative paths that leave the roots', () => {
-    const { roots } = fixture();
-    assert.throws(() => resolveFilePath('../outside.txt', roots), /outside/);
-});
-
-test('rejects absolute paths outside the roots', () => {
+test('resolves parent-relative paths that leave a root', () => {
     const { roots, outside } = fixture();
-    assert.throws(() => resolveFilePath(outside, roots), /outside/);
+    assert.equal(resolveFilePath('../outside.txt', roots), outside);
 });
 
-test('rejects symlinks inside a root that point outside', () => {
-    const { roots } = fixture();
-    assert.throws(() => resolveFilePath('other/link.txt', roots), /outside/);
+test('resolves absolute paths outside the roots', () => {
+    const { roots, outside } = fixture();
+    assert.equal(resolveFilePath(outside, roots), outside);
+});
+
+test('resolves symlinks inside a root that point outside', () => {
+    const { roots, outside } = fixture();
+    assert.equal(resolveFilePath('other/link.txt', roots), outside);
+});
+
+test('works with no workspace folders', () => {
+    const { outside } = fixture();
+    assert.equal(resolveFilePath(outside, []), outside);
+    assert.equal(resolveFilePath(pathToFileURL(outside).href, []), outside);
+    assert.throws(() => resolveFilePath('src/a.py', []), /absolute path/);
+});
+
+test('not-found messages depend on the kind of path', () => {
+    const { roots, outside } = fixture();
+    assert.throws(() => resolveFilePath(outside + '.missing', roots), /^Error: File ".*" was not found\.$/);
+    assert.throws(() => resolveFilePath('~/no-such-file-open-file-test', roots), /was not found\.$/);
+    assert.throws(() => resolveFilePath('src/missing.py', roots), /relative to the open workspace folders/);
+});
+
+test('expands ~ to the home directory', () => {
+    const dir = mkdtempSync(path.join(homedir(), '.open-file-test-'));
+    try {
+        const file = path.join(dir, 'h.txt');
+        writeFileSync(file, 'x\n');
+        assert.equal(resolveFilePath(`~/${path.relative(homedir(), file)}`, []), realpathSync(file));
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
 });
 
 test('toRange returns undefined without line', () => {

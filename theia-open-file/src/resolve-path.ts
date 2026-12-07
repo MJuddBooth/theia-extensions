@@ -15,9 +15,8 @@ export interface ZeroBasedRange {
     endChar: number;
 }
 
-function isInside(child: string, parent: string): boolean {
-    const relative = path.relative(parent, child);
-    return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
+function isRelativeInput(input: string): boolean {
+    return !input.startsWith('file://') && input !== '~' && !input.startsWith('~/') && !path.isAbsolute(input);
 }
 
 function candidatePaths(input: string, roots: WorkspaceRoot[]): string[] {
@@ -45,24 +44,24 @@ function candidatePaths(input: string, roots: WorkspaceRoot[]): string[] {
 }
 
 /**
- * Resolves a tool path argument to the realpath of an existing file inside one of the given
- * workspace roots (which must themselves be realpaths). Throws for anything else.
+ * Resolves a tool path argument to the realpath of an existing file. Relative paths are resolved
+ * against the given workspace roots; absolute, `~` and file:// paths may point anywhere.
  */
 export function resolveFilePath(input: unknown, roots: WorkspaceRoot[]): string {
     if (typeof input !== 'string' || input.trim() === '') {
         throw new Error('path must be a non-empty string.');
     }
-    if (roots.length === 0) {
-        throw new Error('No workspace folder is open.');
-    }
     const found = candidatePaths(input, roots).find(candidate => existsSync(candidate));
     if (found === undefined) {
-        throw new Error(`File "${input}" was not found in the open workspace folders.`);
+        if (!isRelativeInput(input)) {
+            throw new Error(`File "${input}" was not found.`);
+        }
+        if (roots.length === 0) {
+            throw new Error(`File "${input}" was not found: no workspace folder is open, so use an absolute path.`);
+        }
+        throw new Error(`File "${input}" was not found relative to the open workspace folders.`);
     }
     const real = realpathSync(found);
-    if (!roots.some(root => isInside(real, root.path))) {
-        throw new Error(`File "${input}" is outside the open workspace folders.`);
-    }
     if (!statSync(real).isFile()) {
         throw new Error(`"${input}" is a directory, not a file.`);
     }

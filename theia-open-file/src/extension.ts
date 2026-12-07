@@ -3,11 +3,7 @@ import { realpathSync } from 'fs';
 import { resolveFilePath, toRange, WorkspaceRoot } from './resolve-path';
 
 function workspaceRoots(): WorkspaceRoot[] {
-    const folders = vscode.workspace.workspaceFolders ?? [];
-    if (folders.length === 0) {
-        throw new Error('No workspace folder is open.');
-    }
-    return folders.map(folder => ({ name: folder.name, path: realpathSync(folder.uri.fsPath) }));
+    return (vscode.workspace.workspaceFolders ?? []).map(folder => ({ name: folder.name, path: realpathSync(folder.uri.fsPath) }));
 }
 
 class OpenFileTool implements vscode.LanguageModelTool<Record<string, unknown>> {

@@ -6,7 +6,7 @@ without rebuilding the app.
 | Folder | Plugin | Contributes |
 | --- | --- | --- |
 | `git-readonly-tools/` | Git Read-Only Tools | Agent tools `git_status`, `git_log`, `git_show`, `git_diff`, `git_branch`, limited to the open workspace folders |
-| `theia-open-file/` | Open File Tool | Agent tool `open_file`: opens a workspace file in the editor, optionally at a line or range |
+| `theia-open-file/` | Open File Tool | Agent tool `open_file`: opens any file in the editor (relative paths resolve against the workspace folders), optionally at a line or range |
 
 ## Build and test
 
