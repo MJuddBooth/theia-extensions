@@ -1,0 +1,103 @@
+{
+    "name": "git-readonly-tools",
+    "displayName": "Git Read-Only Tools",
+    "description": "Scoped read-only git tools for Theia AI agents (status, log, show, diff, branch).",
+    "publisher": "booth",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "main": "./out/src/extension.js",
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "contributes": {
+        "languageModelTools": [
+            {
+                "name": "git_status",
+                "displayName": "Git status",
+                "modelDescription": "Show the working tree status of a git repository inside the open workspace folders (read-only).",
+                "userDescription": "Read-only git status",
+                "tags": ["git", "readonly"],
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "repo": { "type": "string", "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder." },
+                        "path": { "type": "string", "description": "Optional path relative to the repository." }
+                    }
+                }
+            },
+            {
+                "name": "git_log",
+                "displayName": "Git log",
+                "modelDescription": "Show recent commits of a git repository inside the open workspace folders (read-only). Returns at most maxCount commits.",
+                "userDescription": "Read-only git log",
+                "tags": ["git", "readonly"],
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "repo": { "type": "string", "description": "Repository directory: a workspace root name or a path inside one." },
+                        "revision": { "type": "string", "description": "Branch, tag, commit or range such as main..HEAD." },
+                        "path": { "type": "string", "description": "Optional path relative to the repository." },
+                        "maxCount": { "type": "integer", "minimum": 1, "maximum": 200, "description": "Number of commits, default 20." }
+                    }
+                }
+            },
+            {
+                "name": "git_show",
+                "displayName": "Git show",
+                "modelDescription": "Show a commit (message and patch) or a file at a revision in a git repository inside the open workspace folders (read-only). Defaults to HEAD.",
+                "userDescription": "Read-only git show",
+                "tags": ["git", "readonly"],
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "repo": { "type": "string", "description": "Repository directory: a workspace root name or a path inside one." },
+                        "revision": { "type": "string", "description": "Commit, branch or tag. Defaults to HEAD." },
+                        "path": { "type": "string", "description": "Optional path relative to the repository." }
+                    }
+                }
+            },
+            {
+                "name": "git_diff",
+                "displayName": "Git diff",
+                "modelDescription": "Show the diff of a git repository inside the open workspace folders (read-only). Use staged for the index, or revision for a commit range.",
+                "userDescription": "Read-only git diff",
+                "tags": ["git", "readonly"],
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "repo": { "type": "string", "description": "Repository directory: a workspace root name or a path inside one." },
+                        "revision": { "type": "string", "description": "Optional revision or range such as main...HEAD." },
+                        "staged": { "type": "boolean", "description": "Show staged changes." },
+                        "path": { "type": "string", "description": "Optional path relative to the repository." }
+                    }
+                }
+            },
+            {
+                "name": "git_branch",
+                "displayName": "Git branch",
+                "modelDescription": "List branches of a git repository inside the open workspace folders (read-only).",
+                "userDescription": "Read-only git branch list",
+                "tags": ["git", "readonly"],
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "repo": { "type": "string", "description": "Repository directory: a workspace root name or a path inside one." },
+                        "all": { "type": "boolean", "description": "Include remote-tracking branches." }
+                    }
+                }
+            }
+        ]
+    },
+    "scripts": {
+        "build": "tsc -p .",
+        "test": "npm run build && node --test out/test/"
+    },
+    "devDependencies": {
+        "@types/node": "^20.0.0",
+        "@types/vscode": "^1.90.0",
+        "typescript": "^5.4.0"
+    }
+}

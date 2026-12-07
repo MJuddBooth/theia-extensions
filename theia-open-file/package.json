@@ -1,0 +1,48 @@
+{
+    "name": "theia-open-file",
+    "displayName": "Open File Tool",
+    "description": "Agent tool that opens a workspace file in the Theia editor, optionally at a line or range.",
+    "publisher": "booth",
+    "version": "0.1.0",
+    "private": true,
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "main": "./out/src/extension.js",
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "contributes": {
+        "languageModelTools": [
+            {
+                "name": "open_file",
+                "displayName": "Open file in editor",
+                "modelDescription": "Open a file from the open workspace folders in the Theia editor so the user can see it, optionally selecting a line or range. Path may be workspace-relative ('mddb/mddb/apps/data_loader.py'), relative to a workspace folder, absolute, or a file:// URI. Lines and columns are 1-based. Does not modify the file.",
+                "userDescription": "Open a file in the editor",
+                "tags": ["editor"],
+                "inputSchema": {
+                    "type": "object",
+                    "required": ["path"],
+                    "properties": {
+                        "path": { "type": "string", "description": "File to open: workspace-relative ('mddb/src/x.py'), relative to a workspace folder, absolute, or a file:// URI." },
+                        "line": { "type": "integer", "minimum": 1, "description": "1-based line to reveal and select." },
+                        "column": { "type": "integer", "minimum": 1, "default": 1, "description": "1-based column on line." },
+                        "endLine": { "type": "integer", "minimum": 1, "description": "1-based last line of the selection. Without endColumn the selection runs to the end of this line." },
+                        "endColumn": { "type": "integer", "minimum": 1, "description": "1-based column on endLine where the selection ends." },
+                        "preview": { "type": "boolean", "default": false, "description": "Open as a preview tab." },
+                        "preserveFocus": { "type": "boolean", "default": false, "description": "Keep focus where it is instead of moving it to the editor." }
+                    }
+                }
+            }
+        ]
+    },
+    "scripts": {
+        "build": "tsc -p .",
+        "test": "npm run build && node --test out/test/"
+    },
+    "devDependencies": {
+        "@types/node": "^20.0.0",
+        "@types/vscode": "^1.90.0",
+        "typescript": "^5.4.0"
+    }
+}
