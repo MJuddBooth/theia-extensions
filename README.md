@@ -5,7 +5,7 @@ without rebuilding the app.
 
 | Folder | Plugin | Contributes |
 | --- | --- | --- |
-| `git-readonly-tools/` | Git Read-Only Tools | Agent tools `git_status`, `git_log`, `git_show`, `git_diff`, `git_branch`, limited to the open workspace folders |
+| `git-tools/` | Git Tools | Agent tools `git_read`, `git_write`, `git_remote`, `git_destructive`, limited to repositories in the open workspace folders |
 | `theia-open-file/` | Open File Tool | Agent tool `open_file`: opens any file in the editor (relative paths resolve against the workspace folders), optionally at a line or range |
 
 ## Build and test
@@ -33,3 +33,20 @@ If the plugin doesn't load from there, package it with
 
 Agent tools contributed by plugins are not available to agents automatically. Enable them for
 each agent in Theia's AI configuration.
+
+## git-tools permissions
+
+Each git tool takes `subcommand` and `args[]`. The plugin decides from the arguments which tool a
+call needs and rejects it in any other tool, so Theia's per-tool permissions apply by risk:
+
+| Tool | Suggested setting | Examples |
+| --- | --- | --- |
+| `git_read` | Always allow | status, log, diff, show, blame, grep, `branch -a`, `stash list`, `clean -n` |
+| `git_write` | Confirm | add, commit, switch, `checkout <branch>`, `restore --staged`, `reset -- <paths>`, merge, rebase |
+| `git_remote` | Confirm | fetch, pull, push (not forced or deleting) |
+| `git_destructive` | Confirm or Disabled | `reset --hard`, `checkout -- <paths>`, clean, `branch -D`, `commit --amend`, `push --force` |
+
+In every tool, options that run programs or reach outside the repository (`--output`, `--ext-diff`,
+`--no-index`, `--upload-pack`, `--receive-pack`, `--exec`, `rebase -x`, `grep -O`, ...) and
+absolute, `~` or `..` paths are rejected. Editors are disabled and stdin is closed, so interactive
+commands fail instead of hanging. Git hooks still run.

@@ -1,0 +1,226 @@
+{
+    "name": "git-tools",
+    "displayName": "Git Tools",
+    "description": "Git tools for Theia AI agents, split by risk (read, write, remote, destructive) so each can get its own permission.",
+    "publisher": "booth",
+    "version": "0.2.0",
+    "private": true,
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "main": "./out/src/extension.js",
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "contributes": {
+        "languageModelTools": [
+            {
+                "name": "git_read",
+                "displayName": "Git (read)",
+                "modelDescription": "Run a read-only git command in a repository inside the open workspace folders. branch, tag, stash, remote and reflog are accepted only in their listing forms (e.g. branch -a, tag -l, stash list, remote -v), clean only with -n. Calls that change anything are rejected with the name of the tool to use instead.",
+                "userDescription": "Git (read)",
+                "tags": [
+                    "git"
+                ],
+                "inputSchema": {
+                    "type": "object",
+                    "required": [
+                        "subcommand"
+                    ],
+                    "properties": {
+                        "repo": {
+                            "type": "string",
+                            "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder."
+                        },
+                        "subcommand": {
+                            "type": "string",
+                            "enum": [
+                                "blame",
+                                "branch",
+                                "clean",
+                                "describe",
+                                "diff",
+                                "grep",
+                                "log",
+                                "ls-files",
+                                "ls-tree",
+                                "merge-base",
+                                "reflog",
+                                "remote",
+                                "rev-list",
+                                "rev-parse",
+                                "shortlog",
+                                "show",
+                                "show-ref",
+                                "stash",
+                                "status",
+                                "tag"
+                            ],
+                            "description": "git subcommand."
+                        },
+                        "args": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 100,
+                            "description": "Arguments after the subcommand, one per element, e.g. [\"--oneline\", \"-n\", \"10\"]. Paths must be relative to the repository. Use '--' before paths."
+                        }
+                    }
+                }
+            },
+            {
+                "name": "git_write",
+                "displayName": "Git (write)",
+                "modelDescription": "Run a git command that changes the local repository in an easily undone way: add, commit (not --amend), switch/checkout of branches, branch/tag creation, stash push/pop/apply, restore --staged, reset [HEAD] [-- <paths>] (unstaging), rm, mv, merge, rebase, cherry-pick, revert, remote add/set-url. Forms that can lose work or rewrite history are rejected with a pointer to git_destructive. Editors are disabled, so pass commit messages with -m.",
+                "userDescription": "Git (write)",
+                "tags": [
+                    "git"
+                ],
+                "inputSchema": {
+                    "type": "object",
+                    "required": [
+                        "subcommand"
+                    ],
+                    "properties": {
+                        "repo": {
+                            "type": "string",
+                            "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder."
+                        },
+                        "subcommand": {
+                            "type": "string",
+                            "enum": [
+                                "add",
+                                "branch",
+                                "checkout",
+                                "cherry-pick",
+                                "commit",
+                                "merge",
+                                "mv",
+                                "rebase",
+                                "remote",
+                                "reset",
+                                "restore",
+                                "revert",
+                                "rm",
+                                "stash",
+                                "switch",
+                                "tag"
+                            ],
+                            "description": "git subcommand."
+                        },
+                        "args": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 100,
+                            "description": "Arguments after the subcommand, one per element, e.g. [\"--oneline\", \"-n\", \"10\"]. Paths must be relative to the repository. Use '--' before paths."
+                        }
+                    }
+                }
+            },
+            {
+                "name": "git_remote",
+                "displayName": "Git (remote)",
+                "modelDescription": "Run a git command that talks to a remote: fetch, pull, push (not forced or deleting), remote show/update/prune.",
+                "userDescription": "Git (remote)",
+                "tags": [
+                    "git"
+                ],
+                "inputSchema": {
+                    "type": "object",
+                    "required": [
+                        "subcommand"
+                    ],
+                    "properties": {
+                        "repo": {
+                            "type": "string",
+                            "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder."
+                        },
+                        "subcommand": {
+                            "type": "string",
+                            "enum": [
+                                "fetch",
+                                "pull",
+                                "push",
+                                "remote"
+                            ],
+                            "description": "git subcommand."
+                        },
+                        "args": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 100,
+                            "description": "Arguments after the subcommand, one per element, e.g. [\"--oneline\", \"-n\", \"10\"]. Paths must be relative to the repository. Use '--' before paths."
+                        }
+                    }
+                }
+            },
+            {
+                "name": "git_destructive",
+                "displayName": "Git (destructive)",
+                "modelDescription": "Run a git command that can discard work or rewrite history: reset --hard/--soft/<commit>, restore of the working tree, checkout of paths or -f/-B, switch -C/-f/--discard-changes, clean, branch -D/-M/-C/-f, tag -d/-f, stash drop/clear, commit --amend, merge/rebase/cherry-pick/revert --abort/--skip/--quit, push --force/--force-with-lease/--delete/--mirror/+refspec, rm -f, mv -f, remote remove, reflog expire/delete.",
+                "userDescription": "Git (destructive)",
+                "tags": [
+                    "git"
+                ],
+                "inputSchema": {
+                    "type": "object",
+                    "required": [
+                        "subcommand"
+                    ],
+                    "properties": {
+                        "repo": {
+                            "type": "string",
+                            "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder."
+                        },
+                        "subcommand": {
+                            "type": "string",
+                            "enum": [
+                                "branch",
+                                "checkout",
+                                "cherry-pick",
+                                "clean",
+                                "commit",
+                                "merge",
+                                "mv",
+                                "push",
+                                "rebase",
+                                "reflog",
+                                "remote",
+                                "reset",
+                                "restore",
+                                "revert",
+                                "rm",
+                                "stash",
+                                "switch",
+                                "tag"
+                            ],
+                            "description": "git subcommand."
+                        },
+                        "args": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 100,
+                            "description": "Arguments after the subcommand, one per element, e.g. [\"--oneline\", \"-n\", \"10\"]. Paths must be relative to the repository. Use '--' before paths."
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    "scripts": {
+        "build": "tsc -p .",
+        "test": "npm run build && node --test out/test/"
+    },
+    "devDependencies": {
+        "@types/node": "^20.0.0",
+        "@types/vscode": "^1.90.0",
+        "typescript": "^5.4.0"
+    }
+}
