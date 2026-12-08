@@ -1,52 +1,41 @@
 import * as vscode from 'vscode';
 import { ChildProcess, execFile } from 'child_process';
-import { existsSync, realpathSync } from 'fs';
-import * as path from 'path';
+import { realpathSync } from 'fs';
+import { homedir } from 'os';
 import { buildGitCommand, GIT_TOOL_NAMES, GitToolName, MAX_OUTPUT_BYTES } from './git-command';
+import { allowedExternalRoots, ensureAllowed, locateRepo, WorkspaceRoot } from './repo-access';
 
 const GIT_TIMEOUT_MS = 30_000;
 const GIT_REMOTE_TIMEOUT_MS = 120_000;
 const GIT_MAX_BUFFER = 4 * 1024 * 1024;
 
-function workspaceRoots(): string[] {
-    return (vscode.workspace.workspaceFolders ?? []).map(folder => realpathSync(folder.uri.fsPath));
+const ALLOWED_EXTERNAL_PATHS = 'ai-features.workspaceFunctions.allowedExternalPaths';
+
+function workspaceRoots(): WorkspaceRoot[] {
+    return (vscode.workspace.workspaceFolders ?? []).map(folder => ({ name: folder.name, path: realpathSync(folder.uri.fsPath) }));
 }
 
-function isInside(child: string, parent: string): boolean {
-    const relative = path.relative(parent, child);
-    return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
-}
-
-function isInsideAnyRoot(dir: string, roots: string[]): boolean {
-    return roots.some(root => isInside(dir, root));
+/** Theia's allow-list. As in Theia, workspace-level values are ignored when the workspace is not trusted. */
+function externalRoots(): string[] {
+    const config = vscode.workspace.getConfiguration();
+    const entries = vscode.workspace.isTrusted
+        ? config.get<unknown>(ALLOWED_EXTERNAL_PATHS)
+        : config.inspect<unknown>(ALLOWED_EXTERNAL_PATHS)?.globalValue;
+    return allowedExternalRoots(entries, homedir());
 }
 
 /**
- * Resolves the repository directory. The directory must exist, and both it and the repository
- * top level must lie inside an open workspace folder. Anything else is rejected.
+ * Resolves the repository directory. Both it and the repository top level must lie inside an open
+ * workspace folder or an entry of the allowedExternalPaths preference, after resolving symlinks.
  */
-async function resolveRepo(repo: string | undefined, roots: string[]): Promise<string> {
-    if (roots.length === 0) {
-        throw new Error('No workspace folder is open.');
-    }
-    const candidates = repo === undefined || repo === ''
-        ? roots
-        : path.isAbsolute(repo)
-            ? [repo]
-            : roots.map(root => path.join(root, repo));
-    const found = candidates.find(candidate => existsSync(candidate));
-    if (found === undefined) {
-        throw new Error(`Repository "${repo}" was not found in the open workspace folders.`);
-    }
-    const real = realpathSync(found);
-    if (!isInsideAnyRoot(real, roots)) {
-        throw new Error(`Repository "${repo}" is outside the open workspace folders.`);
-    }
-    const top = realpathSync((await runGit(real, ['rev-parse', '--show-toplevel'], 'git_read')).trim());
-    if (!isInsideAnyRoot(top, roots)) {
-        throw new Error(`Repository top level for "${repo}" is outside the open workspace folders.`);
-    }
-    return real;
+async function resolveRepo(repo: string | undefined): Promise<string> {
+    const workspace = workspaceRoots();
+    const allowed = [...workspace.map(root => root.path), ...externalRoots()];
+    const dir = locateRepo(repo, workspace, homedir());
+    ensureAllowed(dir, allowed, 'Repository');
+    const top = realpathSync((await runGit(dir, ['rev-parse', '--show-toplevel'], 'git_read')).trim());
+    ensureAllowed(top, allowed, 'Repository top level');
+    return dir;
 }
 
 function truncate(text: string): string {
@@ -107,7 +96,7 @@ class GitTool implements vscode.LanguageModelTool<Record<string, unknown>> {
                 throw new Error('repo must be a string.');
             }
             const gitArgs = buildGitCommand(this.name, subcommand, args);
-            const cwd = await resolveRepo(repo, workspaceRoots());
+            const cwd = await resolveRepo(repo);
             const output = await runGit(cwd, gitArgs, this.name, token);
             return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(output || '(no output)')]);
         } catch (error) {

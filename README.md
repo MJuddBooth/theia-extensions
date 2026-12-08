@@ -5,7 +5,7 @@ without rebuilding the app.
 
 | Folder | Plugin | Contributes |
 | --- | --- | --- |
-| `git-tools/` | Git Tools | Agent tools `git_read`, `git_write`, `git_remote`, `git_destructive`, limited to repositories in the open workspace folders |
+| `git-tools/` | Git Tools | Agent tools `git_read`, `git_write`, `git_remote`, `git_destructive`, limited to repositories in the open workspace folders or Theia's allowed external paths |
 | `theia-open-file/` | Open File Tool | Agent tool `open_file`: opens any file in the editor (relative paths resolve against the workspace folders), optionally at a line or range |
 
 ## Build and test
@@ -36,7 +36,10 @@ each agent in Theia's AI configuration.
 
 ## git-tools permissions
 
-Each git tool takes `subcommand` and `args[]`. The plugin decides from the arguments which tool a
+Each git tool takes `repo`, `subcommand` and `args[]`. The repository and its top level must be
+inside an open workspace folder or an entry of Theia's
+`ai-features.workspaceFunctions.allowedExternalPaths` setting, after resolving symlinks. The setting
+is read on every call; workspace-level values are ignored in untrusted workspaces. The plugin decides from the arguments which tool a
 call needs and rejects it in any other tool, so Theia's per-tool permissions apply by risk:
 
 | Tool | Suggested setting | Examples |

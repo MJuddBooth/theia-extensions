@@ -3,7 +3,7 @@
     "displayName": "Git Tools",
     "description": "Git tools for Theia AI agents, split by risk (read, write, remote, destructive) so each can get its own permission.",
     "publisher": "booth",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "private": true,
     "engines": {
         "vscode": "^1.90.0"
@@ -17,7 +17,7 @@
             {
                 "name": "git_read",
                 "displayName": "Git (read)",
-                "modelDescription": "Run a read-only git command in a repository inside the open workspace folders. branch, tag, stash, remote and reflog are accepted only in their listing forms (e.g. branch -a, tag -l, stash list, remote -v), clean only with -n. Calls that change anything are rejected with the name of the tool to use instead.",
+                "modelDescription": "Run a read-only git command in a repository inside the open workspace folders or the allowedExternalPaths preference. branch, tag, stash, remote and reflog are accepted only in their listing forms (e.g. branch -a, tag -l, stash list, remote -v), clean only with -n. Calls that change anything are rejected with the name of the tool to use instead.",
                 "userDescription": "Git (read)",
                 "tags": [
                     "git"
@@ -30,7 +30,7 @@
                     "properties": {
                         "repo": {
                             "type": "string",
-                            "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder."
+                            "description": "Repository directory: a workspace root name such as 'hse', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
                         },
                         "subcommand": {
                             "type": "string",
@@ -85,7 +85,7 @@
                     "properties": {
                         "repo": {
                             "type": "string",
-                            "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder."
+                            "description": "Repository directory: a workspace root name such as 'hse', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
                         },
                         "subcommand": {
                             "type": "string",
@@ -136,7 +136,7 @@
                     "properties": {
                         "repo": {
                             "type": "string",
-                            "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder."
+                            "description": "Repository directory: a workspace root name such as 'hse', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
                         },
                         "subcommand": {
                             "type": "string",
@@ -175,7 +175,7 @@
                     "properties": {
                         "repo": {
                             "type": "string",
-                            "description": "Repository directory: a workspace root name such as 'hse', or a path inside one. Defaults to the first workspace folder."
+                            "description": "Repository directory: a workspace root name such as 'hse', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
                         },
                         "subcommand": {
                             "type": "string",
