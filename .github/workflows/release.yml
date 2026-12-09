@@ -1,0 +1,76 @@
+# Builds a plugin's .vsix and publishes it as a GitHub release when a tag
+# <plugin>-v<version> is pushed, e.g. git-tools-v0.2.1 or theia-open-file-v0.1.1.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'git-tools-v*'
+      - 'theia-open-file-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read plugin and version from the tag
+        id: tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$TAG" =~ ^(git-tools|theia-open-file)-v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "plugin=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+            echo "version=${BASH_REMATCH[2]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Tag \"$TAG\" is not <plugin>-v<major>.<minor>.<patch>."
+            exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ steps.tag.outputs.plugin }}/package-lock.json
+
+      - name: Check the tag matches package.json
+        working-directory: ${{ steps.tag.outputs.plugin }}
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          actual=$(node -p "require('./package.json').version")
+          if [ "$actual" != "$VERSION" ]; then
+            echo "::error::Tag version $VERSION does not match package.json version $actual."
+            exit 1
+          fi
+
+      # keytar's install script is skipped: vsce only uses it for Marketplace logins.
+      - name: Install
+        working-directory: ${{ steps.tag.outputs.plugin }}
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Test
+        working-directory: ${{ steps.tag.outputs.plugin }}
+        run: npm test
+
+      - name: Package
+        working-directory: ${{ steps.tag.outputs.plugin }}
+        run: npm run package
+
+      - name: Create release
+        working-directory: ${{ steps.tag.outputs.plugin }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          PLUGIN: ${{ steps.tag.outputs.plugin }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          vsix="$PLUGIN-$VERSION.vsix"
+          notes="Install in Theia with \"Extensions: Install from VSIX...\", pick $vsix, then restart Theia."
+          gh release create "$TAG" "$vsix" --verify-tag --title "$PLUGIN $VERSION" --notes "$notes"

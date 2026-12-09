@@ -34,6 +34,18 @@ npm run package          # creates <name>-<version>.vsix
 
 Install it with the Theia command "Extensions: Install from VSIX..." and restart Theia.
 
+## Releases
+
+Pushing a tag `<plugin>-v<version>` runs `.github/workflows/release.yml`. It checks that the
+version matches the plugin's `package.json`, runs the tests, builds the `.vsix` and attaches it to
+a new GitHub release. To release:
+
+```sh
+# bump "version" in <plugin>/package.json and commit first
+git tag git-tools-v0.2.1
+git push origin git-tools-v0.2.1
+```
+
 ## License
 
 GNU General Public License v3.0 or later (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
