@@ -8,21 +8,46 @@ open.
 
 ```
 theia-extensions/
-├── README.md
+├── README.md, LICENSE          GPL-3.0-or-later (same as theia-chat-transfer)
+├── .github/workflows/release.yml
 ├── docs/development-notes.md   (this file)
-├── scripts/deploy.sh           build a plugin and copy it into ~/.theia-ide/deployedPlugins
-├── git-tools/                  booth.git-tools (0.2.1)
-└── theia-open-file/            booth.theia-open-file (0.1.1)
+├── scripts/deploy.sh           older alternative to VSIX installs
+├── git-tools/                  MJuddBooth.git-tools (0.2.1)
+└── theia-open-file/            MJuddBooth.theia-open-file (0.1.1)
 ```
+
+The step-by-step procedure (build, install, release, add a plugin) is also saved as the Theia skill
+`~/.theia-ide/skills/theia-extensions-release/SKILL.md`.
 
 - Both plugins use the VS Code extension API (`vscode.lm.registerTool` with
   `contributes.languageModelTools`), so they install into a packaged Theia without rebuilding it.
-- Each plugin: `npm install && npm test` (`tsc`, then `node --test out/test/`). Logic that can be
-  tested is kept in modules that don't import `vscode`.
-- Deploy: `scripts/deploy.sh <plugin-folder>` builds and copies `package.json` and `out/` to
-  `~/.theia-ide/deployedPlugins/<publisher>.<name>-<version>`. Remove the previous version's folder
-  by hand, then restart Theia. Fallback if a plugin doesn't load: build a `.vsix` with
-  `npx @vscode/vsce package --allow-missing-repository` and use "Extensions: Install from VSIX...".
+- Each plugin: `npm install && npm test` (`tsc`, then `node --test "out/test/**/*.test.js"`; the
+  quoted glob is needed on Node 22+). Logic that can be tested is kept in modules that don't import
+  `vscode`.
+- Package: `npm run package` copies the root `LICENSE` in and runs `vsce package`, giving
+  `<name>-<version>.vsix` with only `package.json`, `LICENSE.txt` and `out/src/*.js`. Install with
+  "Extensions: Install from VSIX..." and restart Theia. Uninstall the old copy first (Extensions view,
+  or delete its folder in `~/.theia-ide/deployedPlugins`), or each tool registers twice.
+- `scripts/deploy.sh <plugin-folder>` still works (copies `package.json` and `out/` into
+  `deployedPlugins/<publisher>.<name>-<version>`), but VSIX installs are now the normal route.
+- Publisher is `MJuddBooth` (the GitHub handle). It was `booth` up to the first release; the change
+  gave the plugins new extension IDs.
+
+## Releases
+
+Pushing a tag `<plugin>-v<major>.<minor>.<patch>` runs `.github/workflows/release.yml`: it checks
+the tag matches `package.json`, runs `npm ci --ignore-scripts` (skips keytar, which vsce only needs
+for Marketplace logins), tests, packages and runs `gh release create` with the `.vsix`. Only
+GitHub's own `checkout`/`setup-node` actions are used, pinned to commit SHAs; the tag reaches the
+scripts through environment variables, not `${{ }}` interpolation. Releasing:
+
+```sh
+# bump version in <plugin>/package.json, commit, push main, then
+git tag <plugin>-v<version> && git push origin <plugin>-v<version>
+```
+
+First releases: `git-tools-v0.2.1` and `theia-open-file-v0.1.1`, both built by the workflow in
+about 20 s. GitHub's "Latest" label just marks whichever finished last.
 
 ## Commits
 
@@ -32,6 +57,9 @@ theia-extensions/
 | `20e5f54` | `theia-open-file` 0.1.1: may open files outside the workspace. |
 | `20de96e` | `git-readonly-tools` replaced by `git-tools` 0.2.0 with four risk-level tools. |
 | `73c5950` | `git-tools` 0.2.1: repositories under Theia's `allowedExternalPaths` are allowed. |
+| `d947193` | These notes; generic example paths in `open_file` descriptions. |
+| `9fb78f8` | VSIX packaging: publisher `MJuddBooth`, GPL license, `vsce`, `.vscodeignore`, test glob fix. |
+| `5f05daf` | Release workflow. Tagged `git-tools-v0.2.1` and `theia-open-file-v0.1.1`. |
 
 ## theia-open-file (`open_file`)
 
@@ -106,7 +134,7 @@ Decisions worth remembering:
   `file://` accepted; trailing `/` ignored; blanks, relative entries, other schemes and missing
   paths skipped; case-insensitive on macOS. In an untrusted workspace only the user-level value is
   used.
-- `repo` may be a workspace folder name (`hse`), a path relative to a workspace folder, or an
+- `repo` may be a workspace folder name (`my-repo`), a path relative to a workspace folder, or an
   absolute or `~/` path. With no workspace open, an absolute or `~/` repo still works.
 - Consequence: every allow-listed folder is a place where agents can run git, including
   `git_destructive` (subject to its permission).
@@ -127,17 +155,10 @@ Decisions worth remembering:
   read or write this repo; until then all files were written from the shell.
 - `writeFileReplacements` re-indents and strips trailing whitespace (eclipse-theia/theia#18413).
   Exact-string replacements in a small Python script, or `writeFileContent`, are safer.
-- A shell deny rule blocks `node -e`; use `grep` or a script file instead.
+- Shell deny rules block `node -e`, `python3 -c` and `timeout`; use heredoc scripts instead.
 
-## Open items
+## Manual checks
 
-1. Settings still reference the removed tools. In `~/.theia-ide/settings.json`, replace
-   `git_status`/`git_log`/`git_show`/`git_diff`/`git_branch` in `ai-features.chat.toolConfirmation`
-   and in the Coder agent's `functions` list with `git_read`, `git_write`, `git_remote`,
-   `git_destructive` (permissions as in the table above), and enable them for the chat session.
-2. Manual tests in Theia after that:
-   - `git_read`, repo `~/git/theia-extensions`, `status --short --branch` → `## main`.
-   - `git_read`, repo `/opt/homebrew`, `status` → "outside the open workspace folders and the
-     allowedExternalPaths preference" error.
-   - `git_read`, `commit -m test` → "must be run with git_write".
-3. Push when ready: `git push -u origin main`.
+Passed in Theia: `open_file` (missing file, outside workspace, line 345); `git_read` status on an
+allow-listed repo, rejection of `/opt/homebrew`, rejection of `commit`; `git_remote` push;
+`git_write` tag.
