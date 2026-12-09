@@ -25,9 +25,18 @@ scripts/deploy.sh <plugin-folder>
 This builds the plugin and copies `package.json` and `out/` to
 `~/.theia-ide/deployedPlugins/<publisher>.<name>-<version>`. Restart Theia afterwards.
 
-If the plugin doesn't load from there, package it with
-`npx @vscode/vsce package --allow-missing-repository` and use the Theia command
-"Extensions: Install from VSIX...".
+## Package as .vsix
+
+```sh
+cd <plugin-folder>
+npm run package          # creates <name>-<version>.vsix
+```
+
+Install it with the Theia command "Extensions: Install from VSIX..." and restart Theia.
+
+## License
+
+GNU General Public License v3.0 or later (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
 
 ## Enabling the tools
 

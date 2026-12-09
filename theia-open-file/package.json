@@ -2,9 +2,14 @@
     "name": "theia-open-file",
     "displayName": "Open File Tool",
     "description": "Agent tool that opens any file in the Theia editor, optionally at a line or range.",
-    "publisher": "booth",
+    "publisher": "MJuddBooth",
     "version": "0.1.1",
-    "private": true,
+    "license": "GPL-3.0-or-later",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/MJuddBooth/theia-extensions",
+        "directory": "theia-open-file"
+    },
     "engines": {
         "vscode": "^1.90.0"
     },
@@ -19,18 +24,50 @@
                 "displayName": "Open file in editor",
                 "modelDescription": "Open any file in the Theia editor so the user can see it, optionally selecting a line or range. Path may be workspace-relative ('my-repo/src/app.py'), relative to a workspace folder, absolute (inside or outside the workspace), '~/'-prefixed, or a file:// URI. Lines and columns are 1-based. Does not modify the file.",
                 "userDescription": "Open a file in the editor",
-                "tags": ["editor"],
+                "tags": [
+                    "editor"
+                ],
                 "inputSchema": {
                     "type": "object",
-                    "required": ["path"],
+                    "required": [
+                        "path"
+                    ],
                     "properties": {
-                        "path": { "type": "string", "description": "File to open: workspace-relative ('my-repo/src/app.py'), relative to a workspace folder, absolute, '~/'-prefixed, or a file:// URI." },
-                        "line": { "type": "integer", "minimum": 1, "description": "1-based line to reveal and select." },
-                        "column": { "type": "integer", "minimum": 1, "default": 1, "description": "1-based column on line." },
-                        "endLine": { "type": "integer", "minimum": 1, "description": "1-based last line of the selection. Without endColumn the selection runs to the end of this line." },
-                        "endColumn": { "type": "integer", "minimum": 1, "description": "1-based column on endLine where the selection ends." },
-                        "preview": { "type": "boolean", "default": false, "description": "Open as a preview tab." },
-                        "preserveFocus": { "type": "boolean", "default": false, "description": "Keep focus where it is instead of moving it to the editor." }
+                        "path": {
+                            "type": "string",
+                            "description": "File to open: workspace-relative ('my-repo/src/app.py'), relative to a workspace folder, absolute, '~/'-prefixed, or a file:// URI."
+                        },
+                        "line": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "1-based line to reveal and select."
+                        },
+                        "column": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1,
+                            "description": "1-based column on line."
+                        },
+                        "endLine": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "1-based last line of the selection. Without endColumn the selection runs to the end of this line."
+                        },
+                        "endColumn": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "1-based column on endLine where the selection ends."
+                        },
+                        "preview": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Open as a preview tab."
+                        },
+                        "preserveFocus": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Keep focus where it is instead of moving it to the editor."
+                        }
                     }
                 }
             }
@@ -38,11 +75,14 @@
     },
     "scripts": {
         "build": "tsc -p .",
-        "test": "npm run build && node --test out/test/"
+        "test": "npm run build && node --test \"out/test/**/*.test.js\"",
+        "vscode:prepublish": "npm run build",
+        "package": "cp ../LICENSE . && vsce package"
     },
     "devDependencies": {
         "@types/node": "^20.0.0",
         "@types/vscode": "^1.90.0",
+        "@vscode/vsce": "^3.0.0",
         "typescript": "^5.4.0"
     }
 }

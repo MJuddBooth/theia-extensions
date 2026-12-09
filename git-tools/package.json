@@ -2,9 +2,14 @@
     "name": "git-tools",
     "displayName": "Git Tools",
     "description": "Git tools for Theia AI agents, split by risk (read, write, remote, destructive) so each can get its own permission.",
-    "publisher": "booth",
+    "publisher": "MJuddBooth",
     "version": "0.2.1",
-    "private": true,
+    "license": "GPL-3.0-or-later",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/MJuddBooth/theia-extensions",
+        "directory": "git-tools"
+    },
     "engines": {
         "vscode": "^1.90.0"
     },
@@ -30,7 +35,7 @@
                     "properties": {
                         "repo": {
                             "type": "string",
-                            "description": "Repository directory: a workspace root name such as 'hse', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
+                            "description": "Repository directory: a workspace root name such as 'my-repo', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
                         },
                         "subcommand": {
                             "type": "string",
@@ -85,7 +90,7 @@
                     "properties": {
                         "repo": {
                             "type": "string",
-                            "description": "Repository directory: a workspace root name such as 'hse', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
+                            "description": "Repository directory: a workspace root name such as 'my-repo', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
                         },
                         "subcommand": {
                             "type": "string",
@@ -136,7 +141,7 @@
                     "properties": {
                         "repo": {
                             "type": "string",
-                            "description": "Repository directory: a workspace root name such as 'hse', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
+                            "description": "Repository directory: a workspace root name such as 'my-repo', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
                         },
                         "subcommand": {
                             "type": "string",
@@ -175,7 +180,7 @@
                     "properties": {
                         "repo": {
                             "type": "string",
-                            "description": "Repository directory: a workspace root name such as 'hse', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
+                            "description": "Repository directory: a workspace root name such as 'my-repo', a path relative to a workspace folder, or an absolute or '~/' path. It must be inside an open workspace folder or an entry of the allowedExternalPaths preference. Defaults to the first workspace folder."
                         },
                         "subcommand": {
                             "type": "string",
@@ -216,11 +221,14 @@
     },
     "scripts": {
         "build": "tsc -p .",
-        "test": "npm run build && node --test out/test/"
+        "test": "npm run build && node --test \"out/test/**/*.test.js\"",
+        "vscode:prepublish": "npm run build",
+        "package": "cp ../LICENSE . && vsce package"
     },
     "devDependencies": {
         "@types/node": "^20.0.0",
         "@types/vscode": "^1.90.0",
+        "@vscode/vsce": "^3.0.0",
         "typescript": "^5.4.0"
     }
 }
